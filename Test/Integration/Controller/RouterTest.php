@@ -157,6 +157,31 @@ class RouterTest extends \Magento\TestFramework\TestCase\AbstractController
         $this->cache->remove($cacheKey);
     }
 
+    /**
+     * @magentoAppArea frontend
+     * @magentoDbIsolation enabled
+     * @magentoAppIsolation enabled
+     * @magentoDataFixture MageSuite_SeoLinkMasking::Test/Integration/_files/filterable_products.php
+     * @magentoConfigFixture current_store seo/link_masking/is_short_filter_url_enabled 1
+     */
+    public function testItMergesRepeatedFilterIntoFlatListOfOptions(): void
+    {
+        $cacheKey = $this->getFilterableAttributeOptionsCacheKey(self::DEFAULT_STORE_ID);
+        $this->cache->remove($cacheKey);
+
+        $this->dispatch('/test-category/option+1/option+2--option+1');
+
+        $assertContains = $this->getAssertContainsMethod();
+        $this->$assertContains('Multiselect Attribute', $this->getResponse()->getBody());
+
+        $parameters = $this->getRequest()->getParams();
+
+        $this->assertArrayHasKey('multiselect_attribute', $parameters);
+        $this->assertEquals(['Option 1', 'Option 2'], $parameters['multiselect_attribute']);
+
+        $this->cache->remove($cacheKey);
+    }
+
     protected function getFilterableAttributeOptionsCacheKey(?int $storeId = null): string
     {
         return $this->filterableAttributeOptionsProvider->getCacheKey($storeId);

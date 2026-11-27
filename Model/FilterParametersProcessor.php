@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace MageSuite\SeoLinkMasking\Model;
 
 class FilterParametersProcessor
@@ -128,11 +130,10 @@ class FilterParametersProcessor
             return $filterParameters;
         }
 
-        if (!is_array($filterParameters[$preparedParameterKey])) {
-            $filterParameters[$preparedParameterKey] = [$filterParameters[$preparedParameterKey]];
-        }
-
-        $filterParameters[$preparedParameterKey][] = $preparedParameterValue;
+        $filterParameters[$preparedParameterKey] = array_values(array_unique(array_merge(
+            (array)$filterParameters[$preparedParameterKey],
+            (array)$preparedParameterValue
+        )));
 
         return $filterParameters;
     }
